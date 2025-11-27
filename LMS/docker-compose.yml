@@ -1,0 +1,72 @@
+services:
+#  mysql-db:
+#    image: mysql:8.0
+#    container_name: mysql-db
+#    restart: always
+#    environment:
+#      MYSQL_ROOT_PASSWORD: MySQL@9121822
+#      MYSQL_DATABASE: Training
+#    ports:
+#      - "3307:3306"
+#    volumes:
+#      - mysql_data:/var/lib/mysql
+#      - ./training.sql:/docker-entrypoint-initdb.d/training.sql
+#    networks:
+#      - lms-network
+#
+#  mongo-db:
+#    image: mongo:6
+#    container_name: mongo-db
+#    ports:
+#      - "27017:27017"
+#    environment:
+#      MONGO_INITDB_DATABASE: Training
+#    volumes:
+#      - ./mongo-data:/data/db
+
+
+  lms-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lms-app
+    restart: always
+#    depends_on:
+#      - mysql-db
+#      - mongo-db
+    ports:
+      - "8192:8192"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/Training?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: MySQL@9121822
+
+      SPRING_DATA_MONGODB_URI: mongodb://host.docker.internal:27017/lms_videos
+
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    networks:
+      - lms-network
+
+
+  frontend:
+    build:
+      context: "C:/Users/A NV SRINIVAS/Documents/Retraining/LMS/lms-frontend"
+      dockerfile: Dockerfile
+    container_name: lms-frontend
+    ports:
+      - "5173:80"   # browser → frontend
+    depends_on:
+      - lms-app
+    networks:
+      - lms-network
+
+networks:
+  lms-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
